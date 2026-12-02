@@ -1,3 +1,24 @@
+# dbt_salesforce v2.6.0
+
+[PR #103](https://github.com/fivetran/dbt_salesforce/pull/103) includes the following updates:
+
+## Schema/Data Change
+**5 total changes • 0 possible breaking changes**
+
+| Data Model(s) | Change type | Old | New | Notes |
+| ------------- | ----------- | --- | --- | ----- |
+| salesforce__owner_performance | Changed field/model | `win_percent_this_month`, `win_percent_this_quarter`, and `total_win_percent` return 0 when an owner has no lost opportunities, because the null lost amount makes the denominator null. | A missing booking or lost amount counts as 0, so an owner with only won opportunities gets a win percent of 100. | Fixes win percent for owners who have only won or only lost opportunities. |
+| salesforce__manager_performance | Changed field/model | `win_percent_this_month`, `win_percent_this_quarter`, and `total_win_percent` leave out owners with no lost opportunities from the denominator only, so the result can exceed 100. Managers whose reports have only lost opportunities get a null win percent. | Booking and lost amounts are coalesced to 0 in both the numerator and the denominator, so win percent stays between 0 and 100 and is never null. | Fixes manager win percent when some direct reports have only won or only lost opportunities. |
+| salesforce__sales_snapshot | Changed field/model | `win_percent_this_month`, `win_percent_this_quarter`, and `total_win_percent` are null when there are no won or no lost opportunities in total. | A missing booking or lost total counts as 0. Win percent is null only when both totals are 0. | Keeps the snapshot win percent consistent with the owner and manager models. |
+| salesforce__owner_performance<br>salesforce__manager_performance<br>salesforce__sales_snapshot | Changed field/model | `pipeline_created_forecast_amount_this_month`, `pipeline_created_forecast_amount_this_quarter`, and `total_pipeline_forecast_amount` use `amount * probability`, which is 100 times too large. | Forecast amounts use `amount * probability / 100.0`, because Salesforce stores `probability` as a percentage from 0 to 100. | Fixes forecast amounts that were 100 times the expected value. |
+| stg_salesforce__opportunity<br>salesforce__opportunity_enhanced<br>salesforce__owner_performance<br>salesforce__sales_snapshot | Changed field/model | `days_since_created` and `days_to_close` are negative because the `datediff` arguments are reversed. This also makes `avg_days_open` and `avg_days_to_close` negative. | `days_since_created` and `days_to_close` count the days from the created date to the current date or close date, so the values are positive. | Fixes negative day counts and the averages built on them. |
+
+## Under the Hood
+- Updates the column documentation for the win percent, forecast amount, and average day count fields.
+
+## Contributors
+- [@porkedchop](https://github.com/porkedchop) ([PR #92](https://github.com/fivetran/dbt_salesforce/pull/92))
+
 # dbt_salesforce v2.5.0
 
 [PR #101](https://github.com/fivetran/dbt_salesforce/pull/101) includes the following updates:
