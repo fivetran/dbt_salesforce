@@ -56,16 +56,7 @@ select
     bookings.*,
     pipeline.*,
     lost.*,
-    case 
-        when (coalesce(bookings.bookings_amount_closed_this_month, 0) + coalesce(lost.lost_amount_this_month, 0)) = 0 then null
-        else round( (coalesce(bookings.bookings_amount_closed_this_month, 0) / (coalesce(bookings.bookings_amount_closed_this_month, 0) + coalesce(lost.lost_amount_this_month, 0)) ) * 100, 2 )
-    end as win_percent_this_month,
-    case 
-        when (coalesce(bookings.bookings_amount_closed_this_quarter, 0) + coalesce(lost.lost_amount_this_quarter, 0)) = 0 then null
-        else round( (coalesce(bookings.bookings_amount_closed_this_quarter, 0) / (coalesce(bookings.bookings_amount_closed_this_quarter, 0) + coalesce(lost.lost_amount_this_quarter, 0)) ) * 100, 2 ) 
-    end as win_percent_this_quarter,
-    case 
-        when (coalesce(bookings.total_bookings_amount, 0) + coalesce(lost.total_lost_amount, 0)) = 0 then null 
-        else round( (coalesce(bookings.total_bookings_amount, 0) / (coalesce(bookings.total_bookings_amount, 0) + coalesce(lost.total_lost_amount, 0)) ) * 100, 2) 
-    end as total_win_percent
+    round({{ dbt_utils.safe_divide('coalesce(bookings.bookings_amount_closed_this_month, 0)', dbt_utils.safe_add(['bookings.bookings_amount_closed_this_month', 'lost.lost_amount_this_month'])) }} * 100, 2) as win_percent_this_month,
+    round({{ dbt_utils.safe_divide('coalesce(bookings.bookings_amount_closed_this_quarter, 0)', dbt_utils.safe_add(['bookings.bookings_amount_closed_this_quarter', 'lost.lost_amount_this_quarter'])) }} * 100, 2) as win_percent_this_quarter,
+    round({{ dbt_utils.safe_divide('coalesce(bookings.total_bookings_amount, 0)', dbt_utils.safe_add(['bookings.total_bookings_amount', 'lost.total_lost_amount'])) }} * 100, 2) as total_win_percent
 from bookings, pipeline, lost
