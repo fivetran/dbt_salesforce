@@ -1,0 +1,51 @@
+version: 2.6.0
+
+schema_data_changes:
+  entries:
+    - models:
+        - salesforce__owner_performance
+      change_type: "Changed field/model"
+      old: "`win_percent_this_month`, `win_percent_this_quarter`, and `total_win_percent` return 0 when an owner has no lost opportunities, because the null lost amount makes the denominator null."
+      new: A missing booking or lost amount counts as 0, so an owner with only won opportunities gets a win percent of 100.
+      is_breaking: false
+      notes: Fixes win percent for owners who have only won or only lost opportunities.
+    - models:
+        - salesforce__manager_performance
+      change_type: "Changed field/model"
+      old: "`win_percent_this_month`, `win_percent_this_quarter`, and `total_win_percent` leave out owners with no lost opportunities from the denominator only, so the result can exceed 100. Managers whose reports have only lost opportunities get a null win percent."
+      new: Booking and lost amounts are coalesced to 0 in both the numerator and the denominator, so win percent stays between 0 and 100 and is never null.
+      is_breaking: false
+      notes: Fixes manager win percent when some direct reports have only won or only lost opportunities.
+    - models:
+        - salesforce__sales_snapshot
+      change_type: "Changed field/model"
+      old: "`win_percent_this_month`, `win_percent_this_quarter`, and `total_win_percent` are null when there are no won or no lost opportunities in total."
+      new: A missing booking or lost total counts as 0. Win percent is null only when both totals are 0.
+      is_breaking: false
+      notes: Keeps the snapshot win percent consistent with the owner and manager models.
+    - models:
+        - salesforce__owner_performance
+        - salesforce__manager_performance
+        - salesforce__sales_snapshot
+      change_type: "Changed field/model"
+      old: "`pipeline_created_forecast_amount_this_month`, `pipeline_created_forecast_amount_this_quarter`, and `total_pipeline_forecast_amount` use `amount * probability`, which is 100 times too large."
+      new: Forecast amounts use `amount * probability / 100.0`, because Salesforce stores `probability` as a percentage from 0 to 100.
+      is_breaking: false
+      notes: Fixes forecast amounts that were 100 times the expected value.
+    - models:
+        - stg_salesforce__opportunity
+        - salesforce__opportunity_enhanced
+        - salesforce__owner_performance
+        - salesforce__sales_snapshot
+      change_type: "Changed field/model"
+      old: "`days_since_created` and `days_to_close` are negative because the `datediff` arguments are reversed. This also makes `avg_days_open` and `avg_days_to_close` negative."
+      new: "`days_since_created` and `days_to_close` count the days from the created date to the current date or close date, so the values are positive."
+      is_breaking: false
+      notes: Fixes negative day counts and the averages built on them.
+
+under_the_hood:
+  - description: Updates the column documentation for the win percent, forecast amount, and average day count fields.
+
+contributors:
+  - github_handle: porkedchop
+    pr_number: 92

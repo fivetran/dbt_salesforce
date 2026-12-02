@@ -57,15 +57,15 @@ select
     pipeline.*,
     lost.*,
     case 
-        when (bookings.bookings_amount_closed_this_month + lost.lost_amount_this_month) = 0 then null
-        else round( (bookings.bookings_amount_closed_this_month / (bookings.bookings_amount_closed_this_month + lost.lost_amount_this_month) ) * 100, 2 )
+        when (coalesce(bookings.bookings_amount_closed_this_month, 0) + coalesce(lost.lost_amount_this_month, 0)) = 0 then null
+        else round( (coalesce(bookings.bookings_amount_closed_this_month, 0) / (coalesce(bookings.bookings_amount_closed_this_month, 0) + coalesce(lost.lost_amount_this_month, 0)) ) * 100, 2 )
     end as win_percent_this_month,
     case 
-        when (bookings.bookings_amount_closed_this_quarter + lost.lost_amount_this_quarter) = 0 then null
-        else round( (bookings.bookings_amount_closed_this_quarter / (bookings.bookings_amount_closed_this_quarter + lost.lost_amount_this_quarter) ) * 100, 2 ) 
+        when (coalesce(bookings.bookings_amount_closed_this_quarter, 0) + coalesce(lost.lost_amount_this_quarter, 0)) = 0 then null
+        else round( (coalesce(bookings.bookings_amount_closed_this_quarter, 0) / (coalesce(bookings.bookings_amount_closed_this_quarter, 0) + coalesce(lost.lost_amount_this_quarter, 0)) ) * 100, 2 ) 
     end as win_percent_this_quarter,
     case 
-        when (bookings.total_bookings_amount + lost.total_lost_amount) = 0 then null 
-        else round( (bookings.total_bookings_amount / (bookings.total_bookings_amount + lost.total_lost_amount) ) * 100, 2) 
+        when (coalesce(bookings.total_bookings_amount, 0) + coalesce(lost.total_lost_amount, 0)) = 0 then null 
+        else round( (coalesce(bookings.total_bookings_amount, 0) / (coalesce(bookings.total_bookings_amount, 0) + coalesce(lost.total_lost_amount, 0)) ) * 100, 2) 
     end as total_win_percent
 from bookings, pipeline, lost
