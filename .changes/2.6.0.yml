@@ -58,9 +58,7 @@ schema_data_changes:
       date to the current date or close date, so the values are positive.'
     is_breaking: false
     notes: Fixes negative day counts and the averages built on them.
-under_the_hood:
-- description: Updates the column documentation for the win percent, forecast amount,
-    and average day count fields.
+
 contributors:
 - github_handle: porkedchop
   pr_number: 92
