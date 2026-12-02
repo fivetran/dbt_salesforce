@@ -13,9 +13,6 @@
 | salesforce__owner_performance<br>salesforce__manager_performance<br>salesforce__sales_snapshot | Changed field/model | `pipeline_created_forecast_amount_this_month`, `pipeline_created_forecast_amount_this_quarter`, and `total_pipeline_forecast_amount` use `amount * probability`, which is 100 times too large. | Forecast amounts use `amount * probability / 100.0`, because Salesforce stores `probability` as a percentage from 0 to 100. | Fixes forecast amounts that were 100 times the expected value. |
 | stg_salesforce__opportunity<br>salesforce__opportunity_enhanced<br>salesforce__owner_performance<br>salesforce__sales_snapshot | Changed field/model | `days_since_created` and `days_to_close` are negative because the `datediff` arguments are reversed. This also makes `avg_days_open` and `avg_days_to_close` negative. | `days_since_created` and `days_to_close` count the days from the created date to the current date or close date, so the values are positive. | Fixes negative day counts and the averages built on them. |
 
-## Under the Hood
-- Updates the column documentation for the win percent, forecast amount, and average day count fields.
-
 ## Contributors
 - [@porkedchop](https://github.com/porkedchop) ([PR #92](https://github.com/fivetran/dbt_salesforce/pull/92))
 
