@@ -1,4 +1,4 @@
-{% if var('salesforce__lead_enabled', True) -%}
+{% if salesforce.is_table_enabled('Lead', 'salesforce__lead_enabled') -%}
 -- depends_on: {{ ref('stg_salesforce__lead') }}
 {% else -%}
 -- depends_on: {{ ref('stg_salesforce__opportunity') }}
@@ -13,7 +13,7 @@ with spine as (
                 min(cast(created_date as date)), 
                 cast({{ dbt.dateadd("month", -1, "current_date") }} as date)
                 ) as min_date
-        {% if var('salesforce__lead_enabled', True) %}
+        {% if salesforce.is_table_enabled('Lead', 'salesforce__lead_enabled') %}
             from {{ ref('stg_salesforce__lead') }}
         {% else %}
             from {{ ref('stg_salesforce__opportunity') }}
@@ -26,7 +26,7 @@ with spine as (
                 greatest(max(cast(created_date as date)), cast(current_date as date)),
                 cast(current_date as date)
                 ) as max_date
-        {% if var('salesforce__lead_enabled', True) %}
+        {% if salesforce.is_table_enabled('Lead', 'salesforce__lead_enabled') %}
             from {{ ref('stg_salesforce__lead') }}
         {% else %}
             from {{ ref('stg_salesforce__opportunity') }}

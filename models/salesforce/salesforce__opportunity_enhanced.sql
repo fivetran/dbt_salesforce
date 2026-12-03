@@ -1,4 +1,4 @@
-{% set record_type_enabled = var('salesforce__record_type_enabled', True) %}
+{% set record_type_enabled = salesforce.is_table_enabled('RecordType', 'salesforce__record_type_enabled') %}
 
 with opportunity as (
 
@@ -13,7 +13,7 @@ salesforce_user as (
 ), 
 
 -- If using user_role table, the following will be included, otherwise it will not.
-{% if var('salesforce__user_role_enabled', True) %}
+{% if salesforce.is_table_enabled('UserRole', 'salesforce__user_role_enabled') %}
 user_role as (
 
     select *
@@ -57,7 +57,7 @@ add_fields as (
         opportunity_manager.state as opportunity_manager_state,
 
         -- If using user_role table, the following will be included, otherwise it will not.
-        {% if var('salesforce__user_role_enabled', True) %}
+        {% if salesforce.is_table_enabled('UserRole', 'salesforce__user_role_enabled') %}
         user_role.user_role_name as opportunity_owner_position, 
         user_role.developer_name as opportunity_owner_developer_name,
         user_role.parent_role_id as opportunity_owner_parent_role_id,
@@ -89,7 +89,7 @@ add_fields as (
         {{ custom_persist_pass_through_columns(pass_through_variable='salesforce__user_pass_through_columns', identifier='opportunity_manager', append_string= '_manager') }}
 
         -- If using user_role table, the following will be included, otherwise it will not.
-        {% if var('salesforce__user_role_enabled', True) %}
+        {% if salesforce.is_table_enabled('UserRole', 'salesforce__user_role_enabled') %}
         {{ fivetran_utils.persist_pass_through_columns(pass_through_variable='salesforce__user_role_pass_through_columns', identifier='user_role') }}
         {% endif %}
 
@@ -102,7 +102,7 @@ add_fields as (
         on opportunity_owner.manager_id = opportunity_manager.user_id
 
     -- If using user_role table, the following will be included, otherwise it will not.
-    {% if var('salesforce__user_role_enabled', True) %}
+    {% if salesforce.is_table_enabled('UserRole', 'salesforce__user_role_enabled') %}
     left join user_role
         on opportunity_owner.user_role_id = user_role.user_role_id
     {% endif %}

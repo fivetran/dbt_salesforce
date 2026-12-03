@@ -1,5 +1,5 @@
 --To disable this model, set the salesforce__product_2_enabled variable within your dbt_project.yml file to False.
-{{ config(enabled=var('salesforce__product_2_enabled', True)) }}
+{{ config(enabled=salesforce.is_table_enabled('Product2', 'salesforce__product_2_enabled')) }}
 
 {%- set source_table = {'source_name': 'salesforce', 'table_name': 'product_2'} -%}
 

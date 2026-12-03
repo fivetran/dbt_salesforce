@@ -121,6 +121,8 @@ vars:
 ```
 The corresponding metrics from the disabled tables will not populate in the downstream models.
 
+If you don't set one of these variables, the package checks `salesforce__source_config`. A table whose `name` is `<fivetran_not_synced>` is disabled. A table that isn't listed stays enabled.
+
 #### Working without an `OPPORTUNITY` Table
 If you do not have the `OPPORTUNITY` table, there is no variable to turn off opportunity-related transformations, as this table is largely the backbone of the Salesforce package.
 

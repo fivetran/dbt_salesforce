@@ -1,5 +1,5 @@
 --To disable this model, set the salesforce__campaign_enabled within your dbt_project.yml file to False.
-{{ config(enabled=var('salesforce__campaign_enabled', True)) }}
+{{ config(enabled=salesforce.is_table_enabled('Campaign', 'salesforce__campaign_enabled')) }}
 
 {%- set source_table = {'source_name': 'salesforce', 'table_name': 'campaign'} -%}
 

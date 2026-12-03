@@ -1,5 +1,5 @@
 --To disable this model, set the salesforce__task_enabled variable within your dbt_project.yml file to False.
-{{ config(enabled=var('salesforce__task_enabled', True)) }}
+{{ config(enabled=salesforce.is_table_enabled('Task', 'salesforce__task_enabled')) }}
 
 {%- set source_table = {'source_name': 'salesforce', 'table_name': 'task'} -%}
 
