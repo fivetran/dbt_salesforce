@@ -1,17 +1,42 @@
-# dbt_salesforce v2.5.0-a3
+# dbt_salesforce v2.5.0-a4
 
 [PR #100](https://github.com/fivetran/dbt_salesforce/pull/100) includes the following updates:
 
-## Bug Fix
-- **History table config keys**: `salesforce__source_config` entries for the history tables now use the Salesforce object name (for example, `Account`) under the history source, instead of `AccountHistory`. If you set history table config in an earlier 2.5.0 pre-release, rename those keys.
+## Feature Update
+- **Optional tables from `salesforce__source_config`**: If you don't set a table's `*_enabled` variable, the package now checks `salesforce__source_config`. A table whose `name` is `<fivetran_not_synced>` is disabled, along with the models and joins that depend on it.
+  - Applies to `Campaign`, `CampaignMember`, `Event`, `Lead`, `OpportunityLineItem`, `Order`, `Product2`, `RecordType`, `Task`, and `UserRole`.
+  - The `*_enabled` variables still take priority when you set them. A table that isn't listed in `salesforce__source_config` stays enabled.
 
 ## Under the Hood
-- **Source names in source yml**: Moves the Salesforce API names from the staging models and `get_*_columns` macros to `src_salesforce.yml` and `src_salesforce_history.yml`. The names now live in one place and appear in `manifest.json`.
-  - Each table has `config.meta.source_table_name` (for example, `OpportunityLineItem`), which is its `salesforce__source_config` key. History tables use the object they come from (for example, `Account`).
-  - Each Salesforce field has `config.meta.source_column_name` (for example, `RecordTypeId`). Fivetran system columns (`_fivetran_*`) and pass-through columns have none and use their own name. The sync mode determines which system columns are present.
-  - Removes the `payload_key` argument from `resolve_source_columns`, `get_sync_mode`, and `sync_mode_filter`.
-  - Adds 6 columns that the history models select to `src_salesforce_history.yml` documentation.
-  - No change to model output.
+- **Quickstart table lists**: Replaces `table_variables` in `quickstart.yml` with `essential_tables` and `non_essential_tables`.
+
+# dbt_salesforce v2.6.0
+
+[PR #103](https://github.com/fivetran/dbt_salesforce/pull/103) includes the following updates:
+
+## Schema/Data Change
+**5 total changes • 2 possible breaking changes**
+
+| Data Model(s) | Change type | Old | New | Notes |
+| ------------- | ----------- | --- | --- | ----- |
+| salesforce__owner_performance<br>salesforce__manager_performance<br>salesforce__sales_snapshot<br>(Breaking) | Changed field/model | `pipeline_created_forecast_amount_this_month`, `pipeline_created_forecast_amount_this_quarter`, and `total_pipeline_forecast_amount` were 100 times too large, because `probability` (stored from 0 to 100) was not divided by 100. | Forecast amounts are the opportunity amount times `probability / 100`. | Expect these values to drop by a factor of 100. If you divide by 100 downstream to work around this, remove that step. |
+| stg_salesforce__opportunity<br>salesforce__opportunity_enhanced<br>salesforce__owner_performance<br>salesforce__sales_snapshot<br>(Breaking) | Changed field/model | `days_since_created` and `days_to_close` were negative, and so were `avg_days_open` and `avg_days_to_close`. | These values now count forward from the created date, so they are positive. | If you flip the sign downstream to work around this, remove that step. |
+| salesforce__owner_performance | Changed field/model | `win_percent_this_month`, `win_percent_this_quarter`, and `total_win_percent` showed 0 for owners with won opportunities but no lost ones. | These owners now show 100. A missing won or lost amount counts as 0. | Owners with only lost opportunities still show 0. |
+| salesforce__manager_performance | Changed field/model | `win_percent_this_month`, `win_percent_this_quarter`, and `total_win_percent` could be wrong when some of a manager's reports had no won or no lost opportunities, going above 100 or dropping to 0. | Win percent stays between 0 and 100 and is never null. | Managers whose reports have only lost opportunities still show 0. |
+| salesforce__sales_snapshot | Changed field/model | `win_percent_this_month`, `win_percent_this_quarter`, and `total_win_percent` were null whenever there were no won opportunities or no lost opportunities in that time frame. | Win percent is null only when nothing closed in that time frame. | The owner and manager models show 0 instead of null when nothing closed. |
+
+## Contributors
+- [@porkedchop](https://github.com/porkedchop) ([PR #92](https://github.com/fivetran/dbt_salesforce/pull/92))
+
+# dbt_salesforce v2.5.0
+
+[PR #101](https://github.com/fivetran/dbt_salesforce/pull/101) includes the following updates:
+
+## Feature Update
+- **Breaking change**: Raises the minimum dbt version to 1.10.0.
+
+## Under the Hood
+- Updates yml column documentation to match model output.
 
 # dbt_salesforce v2.4.1
 
