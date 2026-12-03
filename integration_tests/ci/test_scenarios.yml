@@ -63,6 +63,36 @@ test_scenarios:
       salesforce__campaign_enabled: false
     include_incremental: false
 
+  # Optional tables turned off through salesforce__source_config instead of *_enabled vars.
+  # Event is also set to not synced, but salesforce__event_enabled: true keeps it on (the var wins).
+  - name: "tables not synced"
+    vars:
+      salesforce__event_enabled: true
+      salesforce__source_config:
+        salesforce:
+          Account:
+            name: sf_account_data
+            columns:
+              AccountNumber: AccountNumber
+              Website: "<fivetran_not_synced>"
+          Opportunity:
+            name: sf_opportunity_data
+            columns:
+              Description: Description__c
+          Campaign:
+            name: "<fivetran_not_synced>"
+          Lead:
+            name: "<fivetran_not_synced>"
+          Task:
+            name: "<fivetran_not_synced>"
+          Product2:
+            name: "<fivetran_not_synced>"
+          UserRole:
+            name: "<fivetran_not_synced>"
+          Event:
+            name: "<fivetran_not_synced>"
+    include_incremental: false
+
   - name: "history enabled"
     vars:
       salesforce__account_history_enabled: true
