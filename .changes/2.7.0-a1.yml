@@ -25,9 +25,10 @@ schema_data_changes:
       This also applies when `fivetran_packages_using_introspective_queries` is true.
 new_features:
 - title: Adds the `salesforce__source_config` variable
-  description: Replaces the live-schema check (`adapter.get_columns_in_relation`) that
-    staging and daily history models ran at every `dbt run` and `dbt compile`. Use it
-    to declare renamed columns and fields your connection doesn't sync, for each table.
+  description: Replaces the live-schema check (`adapter.get_columns_in_relation`)
+    that staging and daily history models ran at every `dbt run` and `dbt compile`.
+    Use it to declare renamed columns and fields your connection doesn't sync, for
+    each table.
   details:
   - Key the config by connection schema name, or by `salesforce` or `salesforce_history`.
     Table keys are Salesforce object names (for example, `OpportunityLineItem`).
@@ -37,8 +38,8 @@ new_features:
     it, the build fails with a column-not-found error instead of resolving it automatically.
   - See the README for configuration details.
 - title: Adds `sync_mode` to `salesforce__source_config`
-  description: Staging models filter deleted or inactive rows with the column your Fivetran
-    sync mode adds.
+  description: Staging models filter deleted or inactive rows with the column your
+    Fivetran sync mode adds.
   details:
   - 'Set `sync_mode` (`Legacy`, `History`, or `Live`) for each source or table. `Legacy`
     is soft delete mode and is the default, so set `sync_mode: History` if your tables
@@ -47,9 +48,9 @@ new_features:
     and `Live` keeps every row. Metadata columns your sync mode doesn''t add are null.'
   - Other values cause a compile error.
 - title: Optional tables from `salesforce__source_config`
-  description: If you don't set a table's `*_enabled` variable, the package checks `salesforce__source_config`.
-    A table whose `name` is `<fivetran_not_synced>` is disabled, along with the models
-    and joins that depend on it.
+  description: If you don't set a table's `*_enabled` variable, the package checks
+    `salesforce__source_config`. A table whose `name` is `<fivetran_not_synced>` is
+    disabled, along with the models and joins that depend on it.
   details:
   - Applies to `Campaign`, `CampaignMember`, `Event`, `Lead`, `OpportunityLineItem`,
     `Order`, `Product2`, `RecordType`, `Task`, and `UserRole`.
@@ -62,15 +63,16 @@ under_the_hood:
     work.
 - title: Source names in source yml
   description: Moves the Salesforce API names from the staging models and `get_*_columns`
-    macros to `src_salesforce.yml` and `src_salesforce_history.yml`. The names now live
-    in one place and appear in `manifest.json`.
+    macros to `src_salesforce.yml` and `src_salesforce_history.yml`. The names now
+    live in one place and appear in `manifest.json`.
   details:
   - Each table has `config.meta.source_table_name` (for example, `OpportunityLineItem`),
     which is its `salesforce__source_config` key. History tables use the object they
     come from (for example, `Account`).
   - Each Salesforce field has `config.meta.source_column_name` (for example, `RecordTypeId`).
-    Fivetran system columns (`_fivetran_*`) and pass-through columns have none and use
-    their own name.
+    Fivetran system columns (`_fivetran_*`) and pass-through columns have none and
+    use their own name.
 - title: Quickstart table lists
   description: Replaces `table_variables` in `quickstart.yml` with `essential_tables`
     and `non_essential_tables`.
+date: '2026-12-03'
