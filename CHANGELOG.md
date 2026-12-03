@@ -1,15 +1,3 @@
-# dbt_salesforce v2.5.0-a4
-
-[PR #100](https://github.com/fivetran/dbt_salesforce/pull/100) includes the following updates:
-
-## Feature Update
-- **Optional tables from `salesforce__source_config`**: If you don't set a table's `*_enabled` variable, the package now checks `salesforce__source_config`. A table whose `name` is `<fivetran_not_synced>` is disabled, along with the models and joins that depend on it.
-  - Applies to `Campaign`, `CampaignMember`, `Event`, `Lead`, `OpportunityLineItem`, `Order`, `Product2`, `RecordType`, `Task`, and `UserRole`.
-  - The `*_enabled` variables still take priority when you set them. A table that isn't listed in `salesforce__source_config` stays enabled.
-
-## Under the Hood
-- **Quickstart table lists**: Replaces `table_variables` in `quickstart.yml` with `essential_tables` and `non_essential_tables`.
-
 # dbt_salesforce v2.6.0
 
 [PR #103](https://github.com/fivetran/dbt_salesforce/pull/103) includes the following updates:
