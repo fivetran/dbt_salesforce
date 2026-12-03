@@ -5,26 +5,26 @@ schema_data_changes:
   - models:
     - salesforce__owner_performance
     change_type: Changed field/model
-    old: '`win_percent_this_month`, `win_percent_this_quarter`, and `total_win_percent` showed
-      0 for owners with won opportunities but no lost ones.'
+    old: '`win_percent_this_month`, `win_percent_this_quarter`, and `total_win_percent`
+      showed 0 for owners with won opportunities but no lost ones.'
     new: These owners now show 100. A missing won or lost amount counts as 0.
     is_breaking: false
     notes: Owners with only lost opportunities still show 0.
   - models:
     - salesforce__manager_performance
     change_type: Changed field/model
-    old: '`win_percent_this_month`, `win_percent_this_quarter`, and `total_win_percent` could
-      be wrong when some of a manager''s reports had no won or no lost opportunities, going
-      above 100 or dropping to 0.'
+    old: '`win_percent_this_month`, `win_percent_this_quarter`, and `total_win_percent`
+      could be wrong when some of a manager''s reports had no won or no lost opportunities,
+      going above 100 or dropping to 0.'
     new: Win percent stays between 0 and 100 and is never null.
     is_breaking: false
     notes: Managers whose reports have only lost opportunities still show 0.
   - models:
     - salesforce__sales_snapshot
     change_type: Changed field/model
-    old: '`win_percent_this_month`, `win_percent_this_quarter`, and `total_win_percent` were
-      null whenever there were no won opportunities or no lost opportunities in that time
-      frame.'
+    old: '`win_percent_this_month`, `win_percent_this_quarter`, and `total_win_percent`
+      were null whenever there were no won opportunities or no lost opportunities
+      in that time frame.'
     new: Win percent is null only when nothing closed in that time frame.
     is_breaking: false
     notes: The owner and manager models show 0 instead of null when nothing closed.
