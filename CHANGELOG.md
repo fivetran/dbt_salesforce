@@ -10,18 +10,16 @@
 | stg_salesforce__account<br>stg_salesforce__campaign<br>stg_salesforce__campaign_member<br>stg_salesforce__contact<br>stg_salesforce__event<br>stg_salesforce__lead<br>stg_salesforce__opportunity<br>stg_salesforce__opportunity_line_item<br>stg_salesforce__order<br>stg_salesforce__product_2<br>stg_salesforce__task<br>stg_salesforce__user<br>stg_salesforce__user_role | Changed field/model | In soft delete mode, rows marked `_fivetran_deleted` were kept unless Salesforce's `is_deleted` was also true. | In soft delete (`Legacy`) mode, rows marked `_fivetran_deleted` are removed. | Downstream models no longer include records that Fivetran marked as deleted. This also applies when `fivetran_packages_using_introspective_queries` is true. |
 
 ## Feature Update
-- **Adds the `salesforce__source_config` variable**: Replaces the live-schema check (`adapter.get_columns_in_relation`) that staging and daily history models ran at every `dbt run` and `dbt compile`. Use it to declare renamed columns and fields your connection doesn't sync, for each table.
+- **Adds the `salesforce__source_config` variable**: Replaces the live-schema check (`adapter.get_columns_in_relation`) that staging and daily history models ran at every `dbt run` and `dbt compile`. Use it to declare renamed columns, fields your connection doesn't sync, and your sync mode, for each table.
   - Key the config by connection schema name, or by `salesforce` or `salesforce_history`. Table keys are Salesforce object names (for example, `OpportunityLineItem`).
   - Add an entry only for a column that's renamed or not synced. Everything else keeps its standard name.
   - If your connection syncs a field under a non-standard name and you don't declare it, the build fails with a column-not-found error instead of resolving it automatically.
-  - See the README for configuration details.
-- **Adds `sync_mode` to `salesforce__source_config`**: Staging models filter deleted or inactive rows with the column your Fivetran sync mode adds.
-  - Set `sync_mode` (`Legacy`, `History`, or `Live`) for each source or table. `Legacy` is soft delete mode and is the default, so set `sync_mode: History` if your tables use history mode.
-  - `Legacy` filters on `_fivetran_deleted`, `History` filters on `_fivetran_active`, and `Live` keeps every row. Metadata columns your sync mode doesn't add are null.
-  - Other values cause a compile error.
+  - Set `sync_mode` for each source or table so staging models filter deleted or inactive rows with the column your [Fivetran sync mode](https://fivetran.com/docs/core-concepts/sync-modes) adds: `Legacy` (soft delete, the default) filters on `_fivetran_deleted`, `History` filters on `_fivetran_active`, and `Live` keeps every row. Metadata columns your sync mode doesn't add are null. Other values cause a compile error.
+  - See [Configure `salesforce__source_config`](https://github.com/fivetran/dbt_salesforce/blob/main/README.md#configure-salesforce__source_config) in the README for the format and an example.
 - **Optional tables from `salesforce__source_config`**: If you don't set a table's `*_enabled` variable, the package checks `salesforce__source_config`. A table whose `name` is `<fivetran_not_synced>` is disabled, along with the models and joins that depend on it.
   - Applies to `Campaign`, `CampaignMember`, `Event`, `Lead`, `OpportunityLineItem`, `Order`, `Product2`, `RecordType`, `Task`, and `UserRole`.
   - The `*_enabled` variables still take priority when you set them. A table that isn't listed in `salesforce__source_config` stays enabled.
+  - The package reads the key for your `salesforce_schema`, or the `salesforce` key. Entries for other schemas are ignored.
 
 ## Under the Hood
 - **Table identifier variables use Salesforce API names**: Identifier variables now use Salesforce API casing (for example, `salesforce_CampaignMember_identifier`). The snake_case names (for example, `salesforce_campaign_member_identifier`) still work.
