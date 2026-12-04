@@ -28,7 +28,7 @@
 - **Source names in source yml**: Moves the Salesforce API names from the staging models and `get_*_columns` macros to `src_salesforce.yml` and `src_salesforce_history.yml`. The names now live in one place and appear in `manifest.json`.
   - Each table has `config.meta.source_table_name` (for example, `OpportunityLineItem`), which is its `salesforce__source_config` key. History tables use the object they come from (for example, `Account`).
   - Each Salesforce field has `config.meta.source_column_name` (for example, `RecordTypeId`). Fivetran system columns (`_fivetran_*`) and pass-through columns have none and use their own name.
-- **Quickstart table lists**: Replaces `table_variables` in `quickstart.yml` with `essential_tables` and `non_essential_tables`.
+- **Quickstart non-essential tables**: Adds `non_essential_tables` to `quickstart.yml` for the upcoming Quickstart format. `table_variables` stays until Quickstart reads the new list.
 
 # dbt_salesforce v2.6.0
 
