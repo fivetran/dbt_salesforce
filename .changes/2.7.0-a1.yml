@@ -27,8 +27,8 @@ new_features:
 - title: Adds the `salesforce__source_config` variable
   description: Replaces the live-schema check (`adapter.get_columns_in_relation`)
     that staging and daily history models ran at every `dbt run` and `dbt compile`.
-    Use it to declare renamed columns and fields your connection doesn't sync, for
-    each table.
+    Use it to declare renamed columns, fields your connection doesn't sync, and your
+    sync mode, for each table.
   details:
   - Key the config by connection schema name, or by `salesforce` or `salesforce_history`.
     Table keys are Salesforce object names (for example, `OpportunityLineItem`).
@@ -36,17 +36,13 @@ new_features:
     its standard name.
   - If your connection syncs a field under a non-standard name and you don't declare
     it, the build fails with a column-not-found error instead of resolving it automatically.
-  - See the README for configuration details.
-- title: Adds `sync_mode` to `salesforce__source_config`
-  description: Staging models filter deleted or inactive rows with the column your
-    Fivetran sync mode adds.
-  details:
-  - 'Set `sync_mode` (`Legacy`, `History`, or `Live`) for each source or table. `Legacy`
-    is soft delete mode and is the default, so set `sync_mode: History` if your tables
-    use history mode.'
-  - '`Legacy` filters on `_fivetran_deleted`, `History` filters on `_fivetran_active`,
-    and `Live` keeps every row. Metadata columns your sync mode doesn''t add are null.'
-  - Other values cause a compile error.
+  - "Set `sync_mode` for each source or table so staging models filter deleted or inactive
+    rows with the column your [Fivetran sync mode](https://fivetran.com/docs/core-concepts/sync-modes)
+    adds: `Legacy` (soft delete, the default) filters on `_fivetran_deleted`, `History`
+    filters on `_fivetran_active`, and `Live` keeps every row. Metadata columns your
+    sync mode doesn't add are null. Other values cause a compile error."
+  - See [Configure `salesforce__source_config`](https://github.com/fivetran/dbt_salesforce/blob/main/README.md#configure-salesforce__source_config)
+    in the README for the format and an example.
 - title: Optional tables from `salesforce__source_config`
   description: If you don't set a table's `*_enabled` variable, the package checks
     `salesforce__source_config`. A table whose `name` is `<fivetran_not_synced>` is
@@ -56,6 +52,8 @@ new_features:
     `Order`, `Product2`, `RecordType`, `Task`, and `UserRole`.
   - The `*_enabled` variables still take priority when you set them. A table that
     isn't listed in `salesforce__source_config` stays enabled.
+  - The package reads the key for your `salesforce_schema`, or the `salesforce` key.
+    Entries for other schemas are ignored.
 under_the_hood:
 - title: Table identifier variables use Salesforce API names
   description: Identifier variables now use Salesforce API casing (for example, `salesforce_CampaignMember_identifier`).

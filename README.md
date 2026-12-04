@@ -104,6 +104,44 @@ vars:
     salesforce_schema: your_schema_name
 ```
 
+#### Configure `salesforce__source_config`
+Use `salesforce__source_config` to tell the package how your connection differs from the standard Salesforce schema: renamed columns, columns or tables you don't sync, and your sync mode. The package reads this variable instead of querying your warehouse for column names. You only need to list the exceptions. Every table and column you don't list keeps its standard name.
+
+```yml
+vars:
+  salesforce__source_config:
+    salesforce:                      # Your salesforce_schema value, or `salesforce`
+      sync_mode: Legacy              # Optional. Legacy (default), History, or Live
+      Account:                       # Salesforce object name (case-sensitive)
+        name: account
+        columns:
+          AccountNumber: Account_Number__c     # Standard name: name in your warehouse
+          Website: "<fivetran_not_synced>"     # Not synced. The column comes through as null.
+      Lead:
+        name: "<fivetran_not_synced>"          # Table not synced. Disables Lead models and joins.
+      RecordType:
+        sync_mode: History           # Optional. Overrides the source's sync_mode for one table
+    salesforce_history:              # Your salesforce_history_schema value, or `salesforce_history`
+      Contact:
+        columns:
+          Department: "<fivetran_not_synced>"
+```
+
+- **Source keys**: Use the schema name you set in `salesforce_schema` or `salesforce_history_schema`, or `salesforce` and `salesforce_history`. The package checks the schema name first. Keys for other schemas are ignored.
+- **Table keys**: Use the Salesforce API object name, for example `OpportunityLineItem`. Table keys are case-sensitive.
+- **`name`**: Set it to `<fivetran_not_synced>` to disable a table you don't sync. Any other value is a label only. To point to a table with a different name, use the [source table identifier variables](#change-the-source-table-references).
+- **`columns`**: Map each standard Salesforce field name to its name in your warehouse, or to `<fivetran_not_synced>` if you don't sync it.
+- **`sync_mode`**: Set it for the source or for one table. It controls which deleted or inactive rows staging models remove. See [Fivetran sync modes](https://fivetran.com/docs/core-concepts/sync-modes) for the differences.
+    - `Legacy` (soft delete, the default) removes rows where `_fivetran_deleted` is true.
+    - `History` keeps only rows where `_fivetran_active` is true.
+    - `Live` keeps every row.
+    - Any other value causes a compile error.
+
+If the config doesn't match your warehouse, here's what happens:
+- A missing or misspelled column fails the run with a column-not-found error. Each model reports only its first bad column, so you may need to fix several one at a time. On dbt v2, `dbt compile --static-analysis strict` finds these before anything runs on your warehouse.
+- A misspelled source, table, or column key is ignored without a warning. The error names the column, not the key.
+- A column marked `<fivetran_not_synced>` that does exist in your warehouse comes through as null, with no error.
+
 #### Disabling Models
 Your Salesforce connection may not sync every table that this package expects. If your syncs exclude certain tables, it is because you either don't use that functionality in Salesforce or actively excluded some tables from your syncs.
 
@@ -121,7 +159,7 @@ vars:
 ```
 The corresponding metrics from the disabled tables will not populate in the downstream models.
 
-If you don't set one of these variables, the package checks `salesforce__source_config`. A table whose `name` is `<fivetran_not_synced>` is disabled. A table that isn't listed stays enabled.
+If you don't set one of these variables, the package checks [`salesforce__source_config`](#configure-salesforce__source_config). A table whose `name` is `<fivetran_not_synced>` is disabled. A table that isn't listed stays enabled. The package reads only the key for your `salesforce_schema` (or the `salesforce` key), so entries for other schemas don't affect it.
 
 #### Working without an `OPPORTUNITY` Table
 If you do not have the `OPPORTUNITY` table, there is no variable to turn off opportunity-related transformations, as this table is largely the backbone of the Salesforce package.
