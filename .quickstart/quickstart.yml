@@ -3,6 +3,7 @@ schema_key: salesforce_schema
 
 dbt_versions: ">=1.10.0 <3.0.0"
 
+# Current Quickstart format. Remove once Quickstart reads non_essential_tables.
 table_variables:
   salesforce__campaign_enabled:
     - Campaign
@@ -24,6 +25,22 @@ table_variables:
     - Order
   salesforce__product_2_enabled:
     - Product2
+
+# Upcoming Quickstart format. Required tables not listed here are essential: if one is
+# missing, Quickstart disables every model downstream of it. If a table listed here is
+# missing, Quickstart sends it as `<fivetran_not_synced>` in `salesforce__source_config`,
+# and the package disables or skips what depends on it.
+non_essential_tables:
+  - Campaign
+  - CampaignMember
+  - Event
+  - Lead
+  - OpportunityLineItem
+  - Order
+  - Product2
+  - RecordType
+  - Task
+  - UserRole
 
 destination_configurations:
   databricks:

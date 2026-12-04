@@ -1,3 +1,7 @@
+{% set task_enabled = salesforce.is_table_enabled('Task', 'salesforce__task_enabled') %}
+{% set event_enabled = salesforce.is_table_enabled('Event', 'salesforce__event_enabled') %}
+{% set lead_enabled = salesforce.is_table_enabled('Lead', 'salesforce__lead_enabled') %}
+
 with date_spine as (
     
     select 
@@ -5,7 +9,7 @@ with date_spine as (
     from {{ ref('int_salesforce__date_spine') }}
 ),
 
-{% if var('salesforce__task_enabled', True) %}
+{% if task_enabled %}
 task as (
     
     select 
@@ -16,7 +20,7 @@ task as (
 ), 
 {% endif %}
 
-{% if var('salesforce__event_enabled', True) %}
+{% if event_enabled %}
 salesforce_event as (
 
     select 
@@ -27,7 +31,7 @@ salesforce_event as (
 ), 
 {% endif %}
 
-{% if var('salesforce__lead_enabled', True) %}
+{% if lead_enabled %}
 salesforce_lead as (
 
     select 
@@ -97,16 +101,16 @@ opportunities_closed as (
 select
     date_spine.date_day,
 
-    {% if var('salesforce__lead_enabled', True) %}
+    {% if lead_enabled %}
     salesforce_lead.leads_created,
     salesforce_converted_lead.leads_converted,
     {% endif %}
     
-    {% if var('salesforce__task_enabled', True) %}
+    {% if task_enabled %}
     task.tasks_completed,
     {% endif %}
 
-    {% if var('salesforce__event_enabled', True) %}
+    {% if event_enabled %}
     salesforce_event.events_completed,
     {% endif %}
 
@@ -119,19 +123,19 @@ select
     opportunities_closed.pipeline_amount
 from date_spine
 
-{% if var('salesforce__lead_enabled', True) %}
+{% if lead_enabled %}
 left join salesforce_lead
     on date_spine.date_day = salesforce_lead.created_date
 left join salesforce_converted_lead
     on date_spine.date_day = salesforce_converted_lead.converted_date
 {% endif %}
 
-{% if var('salesforce__task_enabled', True) %}
+{% if task_enabled %}
 left join task
     on date_spine.date_day = task.activity_date
 {% endif %}
 
-{% if var('salesforce__event_enabled', True) %}
+{% if event_enabled %}
 left join salesforce_event
     on date_spine.date_day = salesforce_event.activity_date
 {% endif %}

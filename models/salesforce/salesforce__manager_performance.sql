@@ -1,3 +1,5 @@
+{% set user_role_enabled = salesforce.is_table_enabled('UserRole', 'salesforce__user_role_enabled') %}
+
 with opportunity_aggregation_by_owner as (
     
     select *
@@ -5,7 +7,7 @@ with opportunity_aggregation_by_owner as (
 ), 
 
 -- If using user_role table, the following will be included, otherwise it will not.
-{% if var('salesforce__user_role_enabled', True) %}
+{% if user_role_enabled %}
 user_role as (
 
     select *
@@ -26,7 +28,7 @@ select
     manager.state as manager_state,
 
     -- If using user_role table, the following will be included, otherwise it will not.
-    {% if var('salesforce__user_role_enabled', True) %}
+    {% if user_role_enabled %}
     user_role.user_role_name as manager_position,
     {% endif %}
 
@@ -63,7 +65,7 @@ left join salesforce_user as manager
     on manager.user_id = opportunity_aggregation_by_owner.manager_id
 
 -- If using user_role table, the following will be included, otherwise it will not.
-{% if var('salesforce__user_role_enabled', True) %}
+{% if user_role_enabled %}
 left join user_role
     on manager.user_role_id = user_role.user_role_id
 

@@ -1,8 +1,8 @@
 --This model will only run if you have the underlying campaign table.
-{{ config(enabled=var('salesforce__campaign_enabled', True)) }}
+{{ config(enabled=salesforce.is_table_enabled('Campaign', 'salesforce__campaign_enabled')) }}
 
-{% set campaign_member_enabled = var('salesforce__campaign_member_enabled', True) %}
-{% set record_type_enabled = var('salesforce__record_type_enabled', True) %}
+{% set campaign_member_enabled = salesforce.is_table_enabled('CampaignMember', 'salesforce__campaign_member_enabled') %}
+{% set record_type_enabled = salesforce.is_table_enabled('RecordType', 'salesforce__record_type_enabled') %}
 
 with campaign as (
 
