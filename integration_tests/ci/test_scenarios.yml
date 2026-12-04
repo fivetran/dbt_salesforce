@@ -18,7 +18,7 @@ include_sqlserver: false
 include_dbt_compile: true
 include_duckdb: true
 include_dbt_v2_strict: true
-
+include_lakecompute: true
 
 test_scenarios:
   # Committed config (Legacy sync mode)
