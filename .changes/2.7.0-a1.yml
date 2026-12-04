@@ -72,7 +72,7 @@ under_the_hood:
   - Each Salesforce field has `config.meta.source_column_name` (for example, `RecordTypeId`).
     Fivetran system columns (`_fivetran_*`) and pass-through columns have none and
     use their own name.
-- title: Quickstart table lists
-  description: Replaces `table_variables` in `quickstart.yml` with `essential_tables`
-    and `non_essential_tables`.
+- title: Quickstart non-essential tables
+  description: Adds `non_essential_tables` to `quickstart.yml` for the upcoming Quickstart
+    format. `table_variables` stays until Quickstart reads the new list.
 date: '2026-12-03'
