@@ -9,13 +9,13 @@ pipeline as (
     select 
         round(sum(created_amount_this_month)) as pipeline_created_amount_this_month,
         round(sum(created_amount_this_quarter)) as pipeline_created_amount_this_quarter,
-        round(sum(created_amount_this_month * probability)) as pipeline_created_forecast_amount_this_month,
-        round(sum(created_amount_this_quarter * probability)) as pipeline_created_forecast_amount_this_quarter,
+        round(sum(created_amount_this_month * probability / 100.0)) as pipeline_created_forecast_amount_this_month,
+        round(sum(created_amount_this_quarter * probability / 100.0)) as pipeline_created_forecast_amount_this_quarter,
         sum(created_count_this_month) as pipeline_count_created_this_month,
         sum(created_count_this_quarter) as pipeline_count_created_this_quarter,
         count(*) as total_number_pipeline,
         round(sum(amount)) as total_pipeline_amount,
-        round(sum(amount * probability)) as total_pipeline_forecast_amount,
+        round(sum(amount * probability / 100.0)) as total_pipeline_forecast_amount,
         round(avg(amount)) as avg_pipeline_opp_amount,
         max(amount) as largest_deal_in_pipeline,
         avg(days_since_created) as avg_days_open
@@ -56,16 +56,7 @@ select
     bookings.*,
     pipeline.*,
     lost.*,
-    case 
-        when (bookings.bookings_amount_closed_this_month + lost.lost_amount_this_month) = 0 then null
-        else round( (bookings.bookings_amount_closed_this_month / (bookings.bookings_amount_closed_this_month + lost.lost_amount_this_month) ) * 100, 2 )
-    end as win_percent_this_month,
-    case 
-        when (bookings.bookings_amount_closed_this_quarter + lost.lost_amount_this_quarter) = 0 then null
-        else round( (bookings.bookings_amount_closed_this_quarter / (bookings.bookings_amount_closed_this_quarter + lost.lost_amount_this_quarter) ) * 100, 2 ) 
-    end as win_percent_this_quarter,
-    case 
-        when (bookings.total_bookings_amount + lost.total_lost_amount) = 0 then null 
-        else round( (bookings.total_bookings_amount / (bookings.total_bookings_amount + lost.total_lost_amount) ) * 100, 2) 
-    end as total_win_percent
+    round({{ dbt_utils.safe_divide('coalesce(bookings.bookings_amount_closed_this_month, 0)', dbt_utils.safe_add(['bookings.bookings_amount_closed_this_month', 'lost.lost_amount_this_month'])) }} * 100, 2) as win_percent_this_month,
+    round({{ dbt_utils.safe_divide('coalesce(bookings.bookings_amount_closed_this_quarter, 0)', dbt_utils.safe_add(['bookings.bookings_amount_closed_this_quarter', 'lost.lost_amount_this_quarter'])) }} * 100, 2) as win_percent_this_quarter,
+    round({{ dbt_utils.safe_divide('coalesce(bookings.total_bookings_amount, 0)', dbt_utils.safe_add(['bookings.total_bookings_amount', 'lost.total_lost_amount'])) }} * 100, 2) as total_win_percent
 from bookings, pipeline, lost

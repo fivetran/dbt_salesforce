@@ -1,8 +1,8 @@
-version: 2.5.1-a1
+version: 2.6.1
 pr_number: 98
 under_the_hood:
 - title: Formula field materialization variable for Quickstart
   description: Adds the Formula Field Model Materialization variable (`view` or `table`,
     default `view`) to `quickstart.yml`. It sets how the Salesforce formula field
     models are materialized in Quickstart.
-date: '2026-11-30'
+date: '2026-12-07'

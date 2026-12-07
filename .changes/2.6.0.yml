@@ -1,0 +1,57 @@
+version: 2.6.0
+pr_number: 103
+schema_data_changes:
+  entries:
+  - models:
+    - salesforce__owner_performance
+    change_type: Changed field/model
+    old: '`win_percent_this_month`, `win_percent_this_quarter`, and `total_win_percent`
+      showed 0 for owners with won opportunities but no lost ones.'
+    new: These owners now show 100. A missing won or lost amount counts as 0.
+    is_breaking: false
+    notes: Owners with only lost opportunities still show 0.
+  - models:
+    - salesforce__manager_performance
+    change_type: Changed field/model
+    old: '`win_percent_this_month`, `win_percent_this_quarter`, and `total_win_percent`
+      could be wrong when some of a manager''s reports had no won or no lost opportunities,
+      going above 100 or dropping to 0.'
+    new: Win percent stays between 0 and 100 and is never null.
+    is_breaking: false
+    notes: Managers whose reports have only lost opportunities still show 0.
+  - models:
+    - salesforce__sales_snapshot
+    change_type: Changed field/model
+    old: '`win_percent_this_month`, `win_percent_this_quarter`, and `total_win_percent`
+      were null whenever there were no won opportunities or no lost opportunities
+      in that time frame.'
+    new: Win percent is null only when nothing closed in that time frame.
+    is_breaking: false
+    notes: The owner and manager models show 0 instead of null when nothing closed.
+  - models:
+    - salesforce__owner_performance
+    - salesforce__manager_performance
+    - salesforce__sales_snapshot
+    change_type: Changed field/model
+    old: '`pipeline_created_forecast_amount_this_month`, `pipeline_created_forecast_amount_this_quarter`,
+      and `total_pipeline_forecast_amount` were 100 times too large, because `probability`
+      (stored from 0 to 100) was not divided by 100.'
+    new: Forecast amounts are the opportunity amount times `probability / 100`.
+    is_breaking: true
+    notes: Expect these values to drop by a factor of 100. If you divide by 100 downstream
+      to work around this, remove that step.
+  - models:
+    - stg_salesforce__opportunity
+    - salesforce__opportunity_enhanced
+    - salesforce__owner_performance
+    - salesforce__sales_snapshot
+    change_type: Changed field/model
+    old: '`days_since_created` and `days_to_close` were negative, and so were `avg_days_open`
+      and `avg_days_to_close`.'
+    new: These values now count forward from the created date, so they are positive.
+    is_breaking: true
+    notes: If you flip the sign downstream to work around this, remove that step.
+contributors:
+- github_handle: porkedchop
+  pr_number: 92
+date: '2026-12-02'

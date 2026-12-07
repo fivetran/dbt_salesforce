@@ -1,9 +1,27 @@
-# dbt_salesforce v2.5.1-a1
+# dbt_salesforce v2.6.1
 
 [PR #98](https://github.com/fivetran/dbt_salesforce/pull/98) includes the following updates:
 
 ## Under the Hood
 - **Formula field materialization variable for Quickstart**: Adds the Formula Field Model Materialization variable (`view` or `table`, default `view`) to `quickstart.yml`. It sets how the Salesforce formula field models are materialized in Quickstart.
+
+# dbt_salesforce v2.6.0
+
+[PR #103](https://github.com/fivetran/dbt_salesforce/pull/103) includes the following updates:
+
+## Schema/Data Change
+**5 total changes • 2 possible breaking changes**
+
+| Data Model(s) | Change type | Old | New | Notes |
+| ------------- | ----------- | --- | --- | ----- |
+| salesforce__owner_performance<br>salesforce__manager_performance<br>salesforce__sales_snapshot<br>(Breaking) | Changed field/model | `pipeline_created_forecast_amount_this_month`, `pipeline_created_forecast_amount_this_quarter`, and `total_pipeline_forecast_amount` were 100 times too large, because `probability` (stored from 0 to 100) was not divided by 100. | Forecast amounts are the opportunity amount times `probability / 100`. | Expect these values to drop by a factor of 100. If you divide by 100 downstream to work around this, remove that step. |
+| stg_salesforce__opportunity<br>salesforce__opportunity_enhanced<br>salesforce__owner_performance<br>salesforce__sales_snapshot<br>(Breaking) | Changed field/model | `days_since_created` and `days_to_close` were negative, and so were `avg_days_open` and `avg_days_to_close`. | These values now count forward from the created date, so they are positive. | If you flip the sign downstream to work around this, remove that step. |
+| salesforce__owner_performance | Changed field/model | `win_percent_this_month`, `win_percent_this_quarter`, and `total_win_percent` showed 0 for owners with won opportunities but no lost ones. | These owners now show 100. A missing won or lost amount counts as 0. | Owners with only lost opportunities still show 0. |
+| salesforce__manager_performance | Changed field/model | `win_percent_this_month`, `win_percent_this_quarter`, and `total_win_percent` could be wrong when some of a manager's reports had no won or no lost opportunities, going above 100 or dropping to 0. | Win percent stays between 0 and 100 and is never null. | Managers whose reports have only lost opportunities still show 0. |
+| salesforce__sales_snapshot | Changed field/model | `win_percent_this_month`, `win_percent_this_quarter`, and `total_win_percent` were null whenever there were no won opportunities or no lost opportunities in that time frame. | Win percent is null only when nothing closed in that time frame. | The owner and manager models show 0 instead of null when nothing closed. |
+
+## Contributors
+- [@porkedchop](https://github.com/porkedchop) ([PR #92](https://github.com/fivetran/dbt_salesforce/pull/92))
 
 # dbt_salesforce v2.5.0
 
