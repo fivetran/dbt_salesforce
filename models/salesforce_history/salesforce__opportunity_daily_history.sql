@@ -1,13 +1,13 @@
 {{
     config(
         enabled = var('salesforce__opportunity_history_enabled', False),
-        materialized = 'incremental',
+        materialized = 'table' if target.type == 'lakecompute' else 'incremental',
         partition_by = {
             'field': 'date_day',
             'data_type': 'date'
         } if target.type not in ('spark', 'databricks', 'duckdb') else ['date_day'],
         unique_key = 'opportunity_day_id',
-        incremental_strategy = 'insert_overwrite' if target.type in ('bigquery', 'spark', 'databricks', 'lakecompute') else 'delete+insert',
+        incremental_strategy = 'insert_overwrite' if target.type in ('bigquery', 'spark', 'databricks') else 'delete+insert',
         file_format = 'delta',
         on_schema_change = 'fail'
     )
