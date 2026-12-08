@@ -1,3 +1,10 @@
+# dbt_salesforce v2.6.1
+
+[PR #98](https://github.com/fivetran/dbt_salesforce/pull/98) includes the following updates:
+
+## Under the Hood
+- **Formula field materialization variable for Quickstart**: Adds the Formula Field Model Materialization variable (`view` or `table`, default `view`) to `quickstart.yml`. It sets how the Salesforce formula field models are materialized in Quickstart.
+
 # dbt_salesforce v2.6.0
 
 [PR #103](https://github.com/fivetran/dbt_salesforce/pull/103) includes the following updates:
