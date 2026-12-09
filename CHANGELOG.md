@@ -1,4 +1,4 @@
-# dbt_salesforce v2.7.0-a1
+# dbt_salesforce v2.7.0-a2
 
 [PR #100](https://github.com/fivetran/dbt_salesforce/pull/100) includes the following updates:
 
