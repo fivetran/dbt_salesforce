@@ -1,3 +1,33 @@
+# dbt_salesforce v2.7.0-a2
+
+[PR #100](https://github.com/fivetran/dbt_salesforce/pull/100) includes the following updates:
+
+## Schema/Data Change
+**1 total change • 0 possible breaking changes**
+
+| Data Model(s) | Change type | Old | New | Notes |
+| ------------- | ----------- | --- | --- | ----- |
+| stg_salesforce__account<br>stg_salesforce__campaign<br>stg_salesforce__campaign_member<br>stg_salesforce__contact<br>stg_salesforce__event<br>stg_salesforce__lead<br>stg_salesforce__opportunity<br>stg_salesforce__opportunity_line_item<br>stg_salesforce__order<br>stg_salesforce__product_2<br>stg_salesforce__task<br>stg_salesforce__user<br>stg_salesforce__user_role | Changed field/model | In soft delete mode, rows marked `_fivetran_deleted` were kept unless Salesforce's `is_deleted` was also true. | In soft delete (`Legacy`) mode, rows marked `_fivetran_deleted` are removed. | Downstream models no longer include records that Fivetran marked as deleted. This also applies when `fivetran_packages_using_introspective_queries` is true. |
+
+## Feature Update
+- **Adds the `salesforce__source_config` variable**: Replaces the live-schema check (`adapter.get_columns_in_relation`) that staging and daily history models ran at every `dbt run` and `dbt compile`. Use it to declare renamed columns, fields your connection doesn't sync, and your sync mode, for each table.
+  - Key the config by connection schema name, or by `salesforce` or `salesforce_history`. Table keys are Salesforce object names (for example, `OpportunityLineItem`).
+  - Add an entry only for a column that's renamed or not synced. Everything else keeps its standard name.
+  - If your connection syncs a field under a non-standard name and you don't declare it, the build fails with a column-not-found error instead of resolving it automatically.
+  - Set `sync_mode` for each source or table so staging models filter deleted or inactive rows with the column your [Fivetran sync mode](https://fivetran.com/docs/core-concepts/sync-modes) adds: `Legacy` (soft delete, the default) filters on `_fivetran_deleted`, `History` filters on `_fivetran_active`, and `Live` keeps every row. Metadata columns your sync mode doesn't add are null. Other values cause a compile error.
+  - See [Configure `salesforce__source_config`](https://github.com/fivetran/dbt_salesforce/blob/main/README.md#configure-salesforce__source_config) in the README for the format and an example.
+- **Optional tables from `salesforce__source_config`**: If you don't set a table's `*_enabled` variable, the package checks `salesforce__source_config`. A table whose `name` is `<fivetran_not_synced>` is disabled, along with the models and joins that depend on it.
+  - Applies to `Campaign`, `CampaignMember`, `Event`, `Lead`, `OpportunityLineItem`, `Order`, `Product2`, `RecordType`, `Task`, and `UserRole`.
+  - The `*_enabled` variables still take priority when you set them. A table that isn't listed in `salesforce__source_config` stays enabled.
+  - The package reads the key for your `salesforce_schema`, or the `salesforce` key. Entries for other schemas are ignored.
+
+## Under the Hood
+- **Table identifier variables use Salesforce API names**: Identifier variables now use Salesforce API casing (for example, `salesforce_CampaignMember_identifier`). The snake_case names (for example, `salesforce_campaign_member_identifier`) still work.
+- **Source names in source yml**: Moves the Salesforce API names from the staging models and `get_*_columns` macros to `src_salesforce.yml` and `src_salesforce_history.yml`. The names now live in one place and appear in `manifest.json`.
+  - Each table has `config.meta.source_table_name` (for example, `OpportunityLineItem`), which is its `salesforce__source_config` key. History tables use the object they come from (for example, `Account`).
+  - Each Salesforce field has `config.meta.source_column_name` (for example, `RecordTypeId`). Fivetran system columns (`_fivetran_*`) and pass-through columns have none and use their own name.
+- **Quickstart non-essential tables**: Adds `non_essential_tables` to `quickstart.yml` for the upcoming Quickstart format. `table_variables` stays until Quickstart reads the new list.
+
 # dbt_salesforce v2.6.1
 
 [PR #98](https://github.com/fivetran/dbt_salesforce/pull/98) includes the following updates:

@@ -2,6 +2,7 @@
 
 {% set columns = [
     {"name": "_fivetran_synced", "datatype": dbt.type_timestamp()},
+    {"name": "_fivetran_deleted", "datatype": dbt.type_boolean()},
     {"name": "_fivetran_active", "datatype": dbt.type_boolean()},
     {"name": "account_id", "datatype": dbt.type_string()},
     {"name": "activity_date", "datatype": dbt.type_timestamp()},
@@ -32,7 +33,6 @@
     {"name": "who_id", "datatype": dbt.type_string()}
 ] %}
 
-{{ salesforce.add_renamed_columns(columns) }}
 
 {{ fivetran_utils.add_pass_through_columns(columns, var('salesforce__event_pass_through_columns')) }}
 

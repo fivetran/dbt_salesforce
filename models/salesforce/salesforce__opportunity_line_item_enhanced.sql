@@ -1,5 +1,6 @@
 --This model will only run if you have the underlying opportunity line item table.
-{{ config(enabled=var('salesforce__opportunity_line_item_enabled', True))}}
+{{ config(enabled=salesforce.is_table_enabled('OpportunityLineItem', 'salesforce__opportunity_line_item_enabled'))}}
+{% set product_2_enabled = salesforce.is_table_enabled('Product2', 'salesforce__product_2_enabled') %}
 with opportunity_line_item as (
     
     select *
@@ -7,7 +8,7 @@ with opportunity_line_item as (
 ),
 
 -- If using product_2 table, the following will be included, otherwise it will not.
-{% if var('salesforce__product_2_enabled', True) %}
+{% if product_2_enabled %}
 product_2 as (
 
     select * 
@@ -37,7 +38,7 @@ final as (
         oli.has_quantity_schedule,
         oli.has_revenue_schedule
 
-        {% if var('salesforce__product_2_enabled', True) %}
+        {% if product_2_enabled %}
         ,
         product_2.product_2_name,
         product_2.product_code,
@@ -59,13 +60,13 @@ final as (
         --The below script allows for pass through columns.
         {{ fivetran_utils.persist_pass_through_columns(pass_through_variable='salesforce__opportunity_line_item_pass_through_columns', identifier='oli') }}
 
-        {% if var('salesforce__product_2_enabled', True) %}
+        {% if product_2_enabled %}
         {{ fivetran_utils.persist_pass_through_columns(pass_through_variable='salesforce__product_2_pass_through_columns', identifier='product_2') }}
         {% endif %}
 
     from opportunity_line_item as oli
 
-    {% if var('salesforce__product_2_enabled', True) %}
+    {% if product_2_enabled %}
     left join product_2
         on oli.product_2_id = product_2.product_2_id
     {% endif %}
