@@ -1,4 +1,4 @@
-version: 2.7.0-a1
+version: 2.7.0-a2
 pr_number: 100
 schema_data_changes:
   entries:
@@ -73,4 +73,4 @@ under_the_hood:
 - title: Quickstart non-essential tables
   description: Adds `non_essential_tables` to `quickstart.yml` for the upcoming Quickstart
     format. `table_variables` stays until Quickstart reads the new list.
-date: '2026-12-03'
+date: '2026-12-09'
