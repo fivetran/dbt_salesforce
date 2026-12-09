@@ -21,14 +21,24 @@ include_dbt_v2_strict: true
 include_lakecompute: true
 
 test_scenarios:
-  # Committed config (Legacy sync mode)
+  # A scenario's source_config replaces the committed one, so the Account and Opportunity
+  # renames repeat. The seeds use API column names (AccountNumber, Description__c).
+
+  # Committed config: Legacy (default) sync mode with all tables on.
   - name: "Default"
     vars: {}
     include_incremental: false
 
-  # Scenario configs replace the committed one, so renames repeat. RecordType's seed has no _fivetran_active.
-  - name: "history sync mode"
+  # History sync mode, with optional tables turned off in each supported way:
+  # - *_enabled: false vars (UserRole, Campaign)
+  # - "<fivetran_not_synced>" in source_config (Lead, Task, Product2)
+  # - Event is not synced, but salesforce__event_enabled: true keeps it on (the var wins)
+  # RecordType stays in Legacy mode because its seed has no _fivetran_active.
+  - name: "history sync mode, tables off"
     vars:
+      salesforce__user_role_enabled: false
+      salesforce__campaign_enabled: false
+      salesforce__event_enabled: true
       salesforce__source_config:
         salesforce:
           sync_mode: History
@@ -44,10 +54,23 @@ test_scenarios:
           RecordType:
             name: sf_record_type_data
             sync_mode: Legacy
+          Lead:
+            name: "<fivetran_not_synced>"
+          Task:
+            name: "<fivetran_not_synced>"
+          Product2:
+            name: "<fivetran_not_synced>"
+          Event:
+            name: "<fivetran_not_synced>"
     include_incremental: false
 
-  - name: "live sync mode"
+  # Live sync mode with the history models on, run incrementally.
+  - name: "live sync mode, history enabled"
     vars:
+      salesforce__account_history_enabled: true
+      salesforce__campaign_history_enabled: true
+      salesforce__contact_history_enabled: true
+      salesforce__opportunity_history_enabled: true
       salesforce__source_config:
         salesforce:
           sync_mode: Live
@@ -60,48 +83,17 @@ test_scenarios:
             name: sf_opportunity_data
             columns:
               Description: Description__c
-    include_incremental: false
-
-  - name: "features disabled"
-    vars:
-      salesforce__user_role_enabled: false
-      salesforce__campaign_enabled: false
-    include_incremental: false
-
-  # Optional tables turned off through salesforce__source_config instead of *_enabled vars.
-  # Event is also set to not synced, but salesforce__event_enabled: true keeps it on (the var wins).
-  - name: "tables not synced"
-    vars:
-      salesforce__event_enabled: true
-      salesforce__source_config:
-        salesforce:
+        # The history seeds don't have these columns.
+        salesforce_history:
           Account:
-            name: sf_account_data
+            name: sf_account_history_data
             columns:
-              AccountNumber: AccountNumber
-              Website: "<fivetran_not_synced>"
-          Opportunity:
-            name: sf_opportunity_data
+              BillingStateCode: "<fivetran_not_synced>"
+              ShippingCountryCode: "<fivetran_not_synced>"
+              ShippingStateCode: "<fivetran_not_synced>"
+          Contact:
+            name: sf_contact_history_data
             columns:
-              Description: Description__c
-          Campaign:
-            name: "<fivetran_not_synced>"
-          Lead:
-            name: "<fivetran_not_synced>"
-          Task:
-            name: "<fivetran_not_synced>"
-          Product2:
-            name: "<fivetran_not_synced>"
-          UserRole:
-            name: "<fivetran_not_synced>"
-          Event:
-            name: "<fivetran_not_synced>"
-    include_incremental: false
-
-  - name: "history enabled"
-    vars:
-      salesforce__account_history_enabled: true
-      salesforce__campaign_history_enabled: true
-      salesforce__contact_history_enabled: true
-      salesforce__opportunity_history_enabled: true
+              Department: "<fivetran_not_synced>"
+              MailingStateCode: "<fivetran_not_synced>"
     include_incremental: true
